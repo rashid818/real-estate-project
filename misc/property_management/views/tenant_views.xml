@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Tenant Tree View -->
+    <record id="property_tenant_tree_view" model="ir.ui.view">
+        <field name="name">property.tenant.list</field>
+        <field name="model">property.tenant</field>
+        <field name="arch" type="xml">
+            <list string="Tenants">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="occupation"/>
+                <field name="active_lease_count"/>
+                <field name="total_lease_count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Tenant Form View -->
+    <record id="property_tenant_form_view" model="ir.ui.view">
+        <field name="name">property.tenant.form</field>
+        <field name="model">property.tenant</field>
+        <field name="arch" type="xml">
+            <form string="Tenant">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leases" type="object" class="oe_stat_button" icon="fa-file-text">
+                            <field name="total_lease_count" widget="statinfo" string="Leases"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="name"/>
+                            <field name="email" widget="email"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="mobile" widget="phone"/>
+                        </group>
+                        <group>
+                            <field name="id_type"/>
+                            <field name="id_number"/>
+                            <field name="occupation"/>
+                            <field name="employer"/>
+                            <field name="monthly_income"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Emergency Contact">
+                        <group>
+                            <field name="emergency_contact"/>
+                        </group>
+                        <group>
+                            <field name="emergency_phone" widget="phone"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Additional notes about the tenant..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+                <!-- <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div> -->
+            </form>
+        </field>
+    </record>
+
+    <!-- Tenant Action -->
+    <record id="action_property_tenant" model="ir.actions.act_window">
+        <field name="name">Tenants</field>
+        <field name="res_model">property.tenant</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new tenant
+            </p>
+            <p>
+                Register tenants to track their lease agreements and payments.
+            </p>
+        </field>
+    </record>
+
+</odoo>

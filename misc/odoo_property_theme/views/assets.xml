@@ -1,0 +1,9 @@
+<odoo>
+    <data>
+        <template id="assets_frontend" inherit_id="web.assets_frontend">
+            <xpath expr="." position="inside">
+                <link rel="stylesheet" type="text/scss" href="/odoo_property_theme/static/src/scss/style.scss"/>
+            </xpath>
+        </template>
+    </data>
+</odoo>

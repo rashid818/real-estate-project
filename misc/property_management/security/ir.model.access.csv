@@ -1,0 +1,9 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_property_property_user,property_management.property.property,model_property_property,base.group_user,1,1,1,1
+access_property_property_manager,property_management.property.property,model_property_property,base.group_system,1,1,1,1
+access_property_tenant_user,property_management.property.tenant,model_property_tenant,base.group_user,1,1,1,1
+access_property_tenant_manager,property_management.property.tenant,model_property_tenant,base.group_system,1,1,1,1
+access_property_lease_user,property_management.property.lease,model_property_lease,base.group_user,1,1,1,1
+access_property_lease_manager,property_management.property.lease,model_property_lease,base.group_system,1,1,1,1
+access_property_maintenance_user,property_management.property.maintenance,model_property_maintenance,base.group_user,1,1,1,1
+access_property_maintenance_manager,property_management.property.maintenance,model_property_maintenance,base.group_system,1,1,1,1

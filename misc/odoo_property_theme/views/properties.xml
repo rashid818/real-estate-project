@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- MENU ITEM -->
+    <record id="menu_properties" model="website.menu">
+        <field name="name">Properties</field>
+        <field name="url">/properties</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">50</field>
+    </record>
+
+    <!-- PROPERTIES LIST PAGE -->
+    <template id="properties_list_page" name="Properties List">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <!-- Page Header -->
+                <section class="pt-5 pb-4" style="background: linear-gradient(135deg, #ffffff, #f0f4ff);">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-12 text-center">
+                                <h1 class="display-4 fw-bold">All Properties</h1>
+                                <p class="lead text-muted">Browse our complete property listings</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Properties Grid -->
+                <section class="pt-5 pb-5">
+                    <div class="container">
+                        <div class="row g-4">
+                            <t t-foreach="properties" t-as="property">
+                                <div class="col-lg-4 col-md-6">
+                                    <div class="property-card" style="border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; transition: transform 0.3s;">
+                                        <t t-set="image" t-value="image_map.get(property.id)"/>
+                                        <div class="property-image" style="height:220px; overflow:hidden;">
+                                            <t t-if="image">
+                                                <img t-att-src="'/web/image/ir.attachment/%s/datas' % image.id"
+                                                    class="w-100 h-100"
+                                                    style="object-fit:cover;"
+                                                    alt="Property Image"/>
+                                            </t>
+                                            <t t-else="">
+                                                <img src="/web/static/img/placeholder.png"
+                                                    class="w-100 h-100"
+                                                    style="object-fit:cover;"
+                                                    alt="No Image Available"/>
+                                            </t>
+                                        </div>
+
+                                        <div class="card-body p-4">
+                                            <h5 class="fw-bold mb-3">
+                                                <t t-esc="property.name"/>
+                                            </h5>
+                                            
+                                            <div class="price mb-3" style="color: #2563eb; font-size: 24px; font-weight: bold;">
+                                                <t t-esc="'$%s' % '{:,.0f}'.format(property.purchase_price)"/>
+                                            </div>
+                                            
+                                            <div class="property-info mb-3">
+                                                <t t-if="property.bedrooms">
+                                                    <span class="badge bg-light text-dark me-2">
+                                                        <i class="fa fa-bed"></i> <t t-esc="property.bedrooms"/> Beds
+                                                    </span>
+                                                </t>
+                                                <t t-if="property.bathrooms">
+                                                    <span class="badge bg-light text-dark me-2">
+                                                        <i class="fa fa-bath"></i> <t t-esc="property.bathrooms"/> Baths
+                                                    </span>
+                                                </t>
+                                                <t t-if="property.area">
+                                                    <span class="badge bg-light text-dark">
+                                                        <i class="fa fa-arrows-alt"></i> <t t-esc="property.area"/> sqft
+                                                    </span>
+                                                </t>
+                                            </div>
+                                            
+                                            <t t-if="property.description">
+                                                <p class="text-muted small mb-3" style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                                    <t t-esc="property.description"/>
+                                                </p>
+                                            </t>
+                                            
+                                            <a t-attf-href="/property/#{property.id}" class="btn btn-primary w-100">
+                                                View Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                        
+                        <!-- No Properties Message -->
+                        <t t-if="not properties">
+                            <div class="row">
+                                <div class="col-12 text-center py-5">
+                                    <h3 class="text-muted">No properties available at the moment</h3>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- PROPERTY DETAIL PAGE -->
+    <template id="property_detail_page" name="Property Detail">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <section class="pt-5 pb-5">
+                    <div class="container">
+                        <!-- Back Button -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <a href="/properties" class="btn btn-outline-secondary">
+                                    <i class="fa fa-arrow-left"></i> Back to Properties
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Property Details -->
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="card shadow-sm">
+                                    <div class="card-body p-5">
+                                        <h1 class="fw-bold mb-4">
+                                            <t t-esc="property.name"/>
+                                        </h1>
+                                        
+                                        <div class="price mb-4" style="color: #2563eb; font-size: 36px; font-weight: bold;">
+                                            <t t-esc="'$%s' % '{:,.0f}'.format(property.purchase_price)"/>
+                                        </div>
+                                        <t t-if="images">
+                                            <div id="propertyCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                                                
+                                                <!-- Images -->
+                                                <div class="carousel-inner">
+                                                    <t t-foreach="images" t-as="img" t-index="i">
+                                                        <div t-attf-class="carousel-item #{'active' if i == 0 else ''}">
+                                                            <img t-att-src="'/web/image/ir.attachment/%s/datas?width=1200' % img.id"
+                                                                class="d-block w-100"
+                                                                style="height:420px; object-fit:cover;"
+                                                                loading="lazy"/>
+                                                        </div>
+                                                    </t>
+                                                </div>
+
+                                                <!-- Left Arrow -->
+                                                <button class="carousel-control-prev" type="button"
+                                                        data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                                                    <span class="carousel-control-prev-icon"></span>
+                                                </button>
+
+                                                <!-- Right Arrow -->
+                                                <button class="carousel-control-next" type="button"
+                                                        data-bs-target="#propertyCarousel" data-bs-slide="next">
+                                                    <span class="carousel-control-next-icon"></span>
+                                                </button>
+                                            </div>
+                                        </t>
+
+                                        <!-- Property Features -->
+                                        <div class="row mb-4">
+                                            <t t-if="property.bedrooms">
+                                                <div class="col-md-4 mb-3">
+                                                    <div class="p-3 bg-light rounded text-center">
+                                                        <i class="fa fa-bed fa-2x mb-2 text-primary"></i>
+                                                        <h5><t t-esc="property.bedrooms"/></h5>
+                                                        <small class="text-muted">Bedrooms</small>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                            <t t-if="property.bathrooms">
+                                                <div class="col-md-4 mb-3">
+                                                    <div class="p-3 bg-light rounded text-center">
+                                                        <i class="fa fa-bath fa-2x mb-2 text-primary"></i>
+                                                        <h5><t t-esc="property.bathrooms"/></h5>
+                                                        <small class="text-muted">Bathrooms</small>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                            <t t-if="property.area">
+                                                <div class="col-md-4 mb-3">
+                                                    <div class="p-3 bg-light rounded text-center">
+                                                        <i class="fa fa-arrows-alt fa-2x mb-2 text-primary"></i>
+                                                        <h5><t t-esc="property.area"/></h5>
+                                                        <small class="text-muted">Square Feet</small>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </div>
+
+                                        <!-- Description -->
+                                        <t t-if="property.description">
+                                            <h3 class="fw-bold mb-3">Description</h3>
+                                            <p class="text-muted mb-4">
+                                                <t t-esc="property.description"/>
+                                            </p>
+                                        </t>
+
+                                        <!-- Additional Details -->
+                                        <h3 class="fw-bold mb-3">Property Details</h3>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-2">
+                                                <strong>Property ID:</strong> <t t-esc="property.id"/>
+                                            </div>
+                                            <t t-if="property.state">
+                                                <div class="col-md-6 mb-2">
+                                                    <strong>Status:</strong> 
+                                                    <span class="badge bg-success"><t t-esc="property.state.title()"/></span>
+                                                </div>
+                                            </t>
+                                            <t t-if="property.property_type">
+                                                <div class="col-md-6 mb-2">
+                                                    <strong>Property Type:</strong> <t t-esc="property.property_type"/>
+                                                </div>
+                                            </t>
+                                            <t t-if="property.city">
+                                                <div class="col-md-6 mb-2">
+                                                    <strong>City:</strong> <t t-esc="property.city"/>
+                                                </div>
+                                            </t>
+                                            <!-- <t t-if="property.postcode">
+                                                <div class="col-md-6 mb-2">
+                                                    <strong>Postcode:</strong> <t t-esc="property.postcode"/>
+                                                </div>
+                                            </t> -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact Sidebar -->
+                            <div class="col-lg-4">
+                                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                                    <div class="card-body p-4">
+                                        <h4 class="fw-bold mb-4">Interested in this property?</h4>
+                                        <p class="text-muted mb-4">Contact us for more information or to schedule a viewing.</p>
+                                        <a href="/contactus" class="btn btn-primary w-100 mb-2">Contact Us</a>
+                                        <a href="tel:+1234567890" class="btn btn-outline-primary w-100">
+                                            <i class="fa fa-phone"></i> Call Now
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

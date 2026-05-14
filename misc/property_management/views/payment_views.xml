@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Payment Tree View -->
+    <record id="property_payment_tree_view" model="ir.ui.view">
+        <field name="name">property.payment.list</field>
+        <field name="model">property.payment</field>
+        <field name="arch" type="xml">
+            <list string="Payments" decoration-danger="state=='overdue'" decoration-success="state=='paid'" decoration-warning="state=='pending'">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <field name="payment_type"/>
+                <field name="amount"/>
+                <field name="due_date"/>
+                <field name="payment_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Payment Form View -->
+    <record id="property_payment_form_view" model="ir.ui.view">
+        <field name="name">property.payment.form</field>
+        <field name="model">property.payment</field>
+        <field name="arch" type="xml">
+            <form string="Payment">
+                <header>
+                    <button name="action_mark_paid" string="Mark as Paid" type="object" class="oe_highlight" invisible="state == 'paid'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ['paid','cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="lease_id"/>
+                            <field name="property_id"/>
+                            <field name="tenant_id"/>
+                            <field name="payment_type"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="due_date"/>
+                            <field name="payment_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="payment_method"/>
+                            <field name="reference"/>
+                        </group>
+                        <group>
+                            <field name="move_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1" placeholder="Additional payment notes..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+                <!-- <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div> -->
+            </form>
+        </field>
+    </record>
+
+    <!-- Payment Search View -->
+    <record id="property_payment_search_view" model="ir.ui.view">
+        <field name="name">property.payment.search</field>
+        <field name="model">property.payment</field>
+        <field name="arch" type="xml">
+            <search string="Search Payments">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <filter string="Pending" name="pending" domain="[('state','=','pending')]"/>
+                <filter string="Overdue" name="overdue" domain="[('state','=','overdue')]"/>
+                <filter string="Paid" name="paid" domain="[('state','=','paid')]"/>
+                <separator/>
+                <filter string="This Month" name="this_month" domain="[('due_date','&gt;=', (context_today().replace(day=1)).strftime('%Y-%m-%d')), ('due_date','&lt;', ((context_today().replace(day=1) + relativedelta(months=1))).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Property" name="group_property" context="{'group_by':'property_id'}"/>
+                    <filter string="Tenant" name="group_tenant" context="{'group_by':'tenant_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Due Date" name="group_due_date" context="{'group_by':'due_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Payment Action -->
+    <record id="action_property_payment" model="ir.actions.act_window">
+        <field name="name">Payments</field>
+        <field name="res_model">property.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pending': 1, 'search_default_overdue': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No payments found
+            </p>
+            <p>
+                Payments are automatically created when a lease is activated.
+            </p>
+        </field>
+    </record>
+
+</odoo>

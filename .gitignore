@@ -1,0 +1,15 @@
+*.pyc
+__pycache__/
+*.pyo
+*.log
+.env
+venv/
+.idea/
+.vscode/
+
+filestore/
+sessions/
+
+node_modules/
+
+odoo.conf

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="property_homepage_wix_complete" inherit_id="website.homepage" name="Wix Style Property Homepage Complete">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            
+            <style>
+                :root {
+                    --wix-navy: #1B2A4E;
+                    --wix-gold: #C5A059;
+                    --wix-offwhite: #F9F7F2;
+                    --wix-text: #2C3E50;
+                }
+
+                #wrap { background-color: white; font-family: 'Inter', sans-serif; color: var(--wix-text); }
+                
+                /* Typography Tuning */
+                h2 { letter-spacing: -1px; text-transform: none; }
+                .text-gold { color: var(--wix-gold) !important; }
+                
+                /* Section Transitions */
+                .section-padding { padding: 100px 0; }
+                
+                /* Process Step Circles */
+                .step-number {
+                    width: 40px;
+                    height: 40px;
+                    border: 1px solid var(--wix-gold);
+                    color: var(--wix-gold);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin-bottom: 20px;
+                    font-weight: bold;
+                }
+
+                .wix-hero {
+                    background-color: var(--wix-navy);
+                    color: white;
+                    padding: 140px 0;
+                    background-image: linear-gradient(rgba(27, 42, 78, 0.7), rgba(27, 42, 78, 0.7)), 
+                                      url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&amp;fit=crop&amp;w=1920');
+                    background-size: cover;
+                    background-position: center;
+                }
+
+                .btn-wix-primary {
+                    background-color: var(--wix-gold);
+                    color: white;
+                    border-radius: 0;
+                    padding: 15px 35px;
+                    text-transform: uppercase;
+                    font-weight: 600;
+                    border: none;
+                    letter-spacing: 1px;
+                }
+            </style>
+
+            <div id="wrap" class="oe_structure">
+                
+                <section class="wix-hero">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-7">
+                                <h1 class="display-3 fw-bold mb-3">Management You Can Trust. <br/>Results You Can See.</h1>
+                                <p class="lead mb-5" style="opacity: 0.9;">We provide full-service property management solutions tailored to high-value assets and sophisticated investors.</p>
+                                <div class="d-flex gap-3">
+                                    <button class="btn btn-wix-primary">Our Services</button>
+                                    <button class="btn btn-outline-light rounded-0 px-4">Contact Us</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pb-5">
+                    <div class="container">
+                        <div class="wix-search-bar" style="background: white; padding: 40px; border-radius: 0; box-shadow: 0 15px 50px rgba(0,0,0,0.1); margin-top: -60px; border-bottom: 4px solid var(--wix-gold);">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <label class="small fw-bold text-uppercase mb-2 d-block">Quick Search</label>
+                                    <input type="text" placeholder="Location..." class="form-control border-0 bg-light rounded-0 p-3"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="small fw-bold text-uppercase mb-2 d-block">Type</label>
+                                    <select class="form-select border-0 bg-light rounded-0 p-3">
+                                        <option>Residential</option>
+                                        <option>Commercial</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="small fw-bold text-uppercase mb-2 d-block">Range</label>
+                                    <select class="form-select border-0 bg-light rounded-0 p-3">
+                                        <option>Any Price</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-wix-primary w-100 py-3">Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section-padding bg-white">
+                    <div class="container">
+                        <div class="row text-center g-4">
+                            <div class="col-md-3">
+                                <h2 class="fw-bold text-gold">15+</h2>
+                                <p class="text-uppercase small fw-bold">Years of Experience</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h2 class="fw-bold text-gold">450+</h2>
+                                <p class="text-uppercase small fw-bold">Properties Managed</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h2 class="fw-bold text-gold">$1.2B</h2>
+                                <p class="text-uppercase small fw-bold">Asset Value</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h2 class="fw-bold text-gold">98%</h2>
+                                <p class="text-uppercase small fw-bold">Tenant Retention</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section-padding" style="background-color: var(--wix-offwhite);">
+                    <div class="container">
+                        <div class="d-flex justify-content-between align-items-end mb-5">
+                            <div>
+                                <h2 class="fw-bold mb-0">Prime Opportunities</h2>
+                                <div style="width: 40px; height: 3px; background: var(--wix-gold); margin-top: 10px;"></div>
+                            </div>
+                            <a href="/shop" class="text-gold fw-bold text-uppercase small text-decoration-none">Explore All Listings →</a>
+                        </div>
+
+                        <div class="row g-4">
+                            <t t-foreach="request.env['property.property'].search([('state', '=', 'available')], limit=3)" t-as="property">
+                                <div class="col-lg-4">
+                                    <div class="card border-0 rounded-0 shadow-sm h-100">
+                                        <div style="height: 250px; overflow: hidden;">
+                                            <img t-attf-src="/web/image/property.property/#{property.id}/image_1920" class="w-100 h-100" style="object-fit: cover;" alt="Property"/>
+                                        </div>
+                                        <div class="p-4">
+                                            <div class="text-gold fw-bold mb-1">
+                                                <t t-esc="'$%s' % '{:,.0f}'.format(property.purchase_price)"/>
+                                            </div>
+                                            <h5 class="fw-bold"><t t-esc="property.name"/></h5>
+                                            <p class="text-muted small">A sophisticated residence designed for modern comfort.</p>
+                                            <div class="d-flex border-top pt-3 mt-3 gap-3 text-muted small">
+                                                <span><i class="fa fa-bed"></i> <t t-esc="property.bedrooms"/></span>
+                                                <span><i class="fa fa-bath"></i> <t t-esc="property.bathrooms"/></span>
+                                                <span><t t-esc="property.area"/> sqft</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section-padding bg-white">
+                    <div class="container">
+                        <div class="row align-items-center">
+                            <div class="col-lg-5 mb-5 mb-lg-0">
+                                <h2 class="display-5 fw-bold mb-4">How We Elevate Your <br/>Property Value.</h2>
+                                <p class="mb-4">Our approach combines high-touch personal service with data-driven management technology. We handle the complexities so you can enjoy the returns.</p>
+                                <button class="btn btn-outline-dark rounded-0 px-4 py-2">Read Our Process</button>
+                            </div>
+                            <div class="col-lg-6 offset-lg-1">
+                                <div class="row g-5">
+                                    <div class="col-md-6">
+                                        <div class="step-number">01</div>
+                                        <h5 class="fw-bold">Strategic Marketing</h5>
+                                        <p class="small text-muted">Multi-channel placement to ensure your property reaches the right audience.</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="step-number">02</div>
+                                        <h5 class="fw-bold">Tenant Selection</h5>
+                                        <p class="small text-muted">Rigorous screening process to find reliable, long-term residents.</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="step-number">03</div>
+                                        <h5 class="fw-bold">Asset Care</h5>
+                                        <p class="small text-muted">Preventative maintenance and 24/7 support to preserve value.</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="step-number">04</div>
+                                        <h5 class="fw-bold">Financial Reporting</h5>
+                                        <p class="small text-muted">Real-time transparent reporting accessible via your owner portal.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="py-5" style="background-color: var(--wix-navy); color: white;">
+                    <div class="container text-center">
+                        <h2 class="mb-4">Ready to optimize your portfolio?</h2>
+                        <button class="btn btn-wix-primary">Schedule a Consultation</button>
+                    </div>
+                </section>
+
+            </div>
+        </xpath>
+    </template>
+</odoo>

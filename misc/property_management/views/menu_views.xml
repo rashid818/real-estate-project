@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Main Menu -->
+    <menuitem id="menu_property_root" name="Property Management" sequence="10" web_icon="property_management,static/description/icon.png"/>
+
+    <!-- Properties Menu -->
+    <menuitem id="menu_property_properties" name="Properties" parent="menu_property_root" sequence="10"/>
+    <menuitem id="menu_property_property_all" name="All Properties" parent="menu_property_properties" action="action_property_property" sequence="10"/>
+
+    <!-- Leases Menu -->
+    <menuitem id="menu_property_leases" name="Leases" parent="menu_property_root" sequence="20"/>
+    <menuitem id="menu_property_lease_all" name="Lease Agreements" parent="menu_property_leases" action="action_property_lease" sequence="10"/>
+    <menuitem id="menu_property_tenant_all" name="Tenants" parent="menu_property_leases" action="action_property_tenant" sequence="20"/>
+
+    <!-- Payments Menu -->
+    <!-- <menuitem id="menu_property_payments" name="Payments" parent="menu_property_root" sequence="30"/>
+    <menuitem id="menu_property_payment_all" name="All Payments" parent="menu_property_payments" action="action_property_payment" sequence="10"/> -->
+
+    <!-- Maintenance Menu -->
+    <menuitem id="menu_property_maintenance" name="Maintenance" parent="menu_property_root" sequence="40"/>
+    <menuitem id="menu_property_maintenance_all" name="Maintenance Requests" parent="menu_property_maintenance" action="action_property_maintenance" sequence="10"/>
+
+</odoo>

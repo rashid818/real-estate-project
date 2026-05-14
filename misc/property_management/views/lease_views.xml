@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Lease Tree View -->
+    <record id="property_lease_tree_view" model="ir.ui.view">
+        <field name="name">property.lease.list</field>
+        <field name="model">property.lease</field>
+        <field name="arch" type="xml">
+            <list string="Leases" decoration-success="state=='active'" decoration-muted="state in ['expired','terminated']">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="monthly_rent"/>
+                <field name="billing_cycle"/>
+                <field name="payment_status" widget="badge" 
+                       decoration-success="payment_status=='up_to_date'"
+                       decoration-warning="payment_status=='pending'"
+                       decoration-danger="payment_status=='overdue'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state=='active'"
+                       decoration-info="state=='draft'"
+                       decoration-muted="state in ['expired','terminated']"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Lease Form View -->
+    <record id="property_lease_form_view" model="ir.ui.view">
+        <field name="name">property.lease.form</field>
+        <field name="model">property.lease</field>
+        <field name="arch" type="xml">
+            <form string="Lease Agreement">
+                <header>
+                    <button name="action_activate" string="Activate" type="object" 
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_create_invoice" string="Create Invoice" type="object" 
+                            class="btn-primary" invisible="state != 'active'"/>
+                    <button name="action_terminate" string="Terminate" type="object" 
+                            invisible="state != 'active'" 
+                            confirm="Are you sure you want to terminate this lease?"/>
+                    <button name="action_expire" string="Mark as Expired" type="object" 
+                            invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Active" bg_color="text-bg-success" invisible="state != 'active'"/>
+                    <widget name="web_ribbon" title="Expired" bg_color="text-bg-danger" invisible="state != 'expired'"/>
+                    <widget name="web_ribbon" title="Terminated" bg_color="text-bg-secondary" invisible="state != 'terminated'"/>
+                    
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Lease Details">
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="tenant_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="duration_months" readonly="1"/>
+                        </group>
+                        <group string="Financial Details">
+                            <field name="monthly_rent"/>
+                            <field name="security_deposit"/>
+                            <field name="billing_cycle"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="payment_day"/>
+                            <field name="payment_method"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Invoice Configuration">
+                            <field name="auto_generate_invoice"/>
+                            <field name="invoice_advance_days" invisible="not auto_generate_invoice"/>
+                            <field name="next_invoice_date" readonly="1" invisible="state != 'active'"/>
+                        </group>
+                        <group string="Product Configuration">
+                            <field name="rent_product_id" options="{'no_create': True}"/>
+                            <field name="deposit_product_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    
+                    <!-- Financial Summary -->
+                    <group string="Financial Summary" invisible="state == 'draft'">
+                        <group>
+                            <field name="total_invoiced" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="total_paid" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group>
+                            <field name="total_due" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="payment_status" widget="badge"
+                                   decoration-success="payment_status=='up_to_date'"
+                                   decoration-warning="payment_status=='pending'"
+                                   decoration-danger="payment_status=='overdue'"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Invoices &amp; Payments" invisible="state == 'draft'">
+                            <field name="invoice_ids" nolabel="1" readonly="1">
+                                <list string="Invoices" 
+                                      decoration-success="state=='posted' and payment_state=='paid'"
+                                      decoration-warning="state=='posted' and payment_state in ['not_paid', 'partial']"
+                                      decoration-danger="state=='posted' and payment_state=='not_paid' and invoice_date_due &lt; current_date"
+                                      create="false" edit="false" delete="false">
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+                                    <field name="invoice_date_due"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="amount_residual" sum="Total Due"/>
+                                    <field name="payment_state" widget="badge"
+                                           decoration-success="payment_state=='paid'"
+                                           decoration-warning="payment_state=='partial'"
+                                           decoration-info="payment_state=='in_payment'"
+                                           decoration-danger="payment_state in ['not_paid', 'reversed']"/>
+                                    <field name="state" column_invisible="1"/>
+                                    <button name="action_post" string="Confirm" type="object" 
+                                            invisible="state != 'draft'" 
+                                            class="btn-primary"/>
+                                    <button name="action_register_payment" string="Register Payment" 
+                                            type="object" 
+                                            invisible="state != 'posted' or payment_state == 'paid'"
+                                            class="btn-primary"/>
+                                </list>
+                            </field>
+                            
+                            <div class="alert alert-info" role="alert" invisible="invoice_count &gt; 0">
+                                <p><strong>No invoices yet.</strong></p>
+                                <p>Invoices will be generated automatically when you activate this lease.</p>
+                                <p invisible="not auto_generate_invoice">
+                                    Auto-generation is enabled. Recurring invoices will be created based on your billing cycle.
+                                </p>
+                            </div>
+                        </page>
+                        
+                        <page string="Terms &amp; Conditions">
+                            <field name="notes" placeholder="Enter lease terms and conditions, special agreements, maintenance responsibilities, etc..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Lease Kanban View -->
+    <record id="property_lease_kanban_view" model="ir.ui.view">
+        <field name="name">property.lease.kanban</field>
+        <field name="model">property.lease</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                <field name="monthly_rent"/>
+                <field name="billing_cycle"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state"/>
+                <field name="payment_status"/>
+                <field name="total_due"/>
+                <field name="invoice_count"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                    <span class="float-end badge" 
+                                          t-att-class="record.payment_status.raw_value == 'up_to_date' ? 'text-bg-success' : 
+                                                       record.payment_status.raw_value == 'pending' ? 'text-bg-warning' : 'text-bg-danger'">
+                                        <field name="payment_status"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div><i class="fa fa-building-o"/> <field name="property_id"/></div>
+                                <div><i class="fa fa-user"/> <field name="tenant_id"/></div>
+                                <div><i class="fa fa-calendar"/> <field name="start_date"/> - <field name="end_date"/></div>
+                                <div><i class="fa fa-money"/> <field name="monthly_rent" widget="monetary"/> / <field name="billing_cycle"/></div>
+                            </div>
+                            <div class="o_kanban_record_bottom" invisible="state == 'draft'">
+                                <div class="oe_kanban_bottom_left">
+                                    <span class="badge text-bg-info">
+                                        <i class="fa fa-file-text-o"/> <field name="invoice_count"/> Invoice(s)
+                                    </span>
+                                    <span class="badge text-bg-danger" invisible="total_due == 0">
+                                        Due: <field name="total_due" widget="monetary"/>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Lease Search View -->
+    <record id="property_lease_search_view" model="ir.ui.view">
+        <field name="name">property.lease.search</field>
+        <field name="model">property.lease</field>
+        <field name="arch" type="xml">
+            <search string="Search Leases">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="tenant_id"/>
+                
+                <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
+                <filter string="Active" name="active" domain="[('state','=','active')]"/>
+                <filter string="Expired" name="expired" domain="[('state','=','expired')]"/>
+                <filter string="Terminated" name="terminated" domain="[('state','=','terminated')]"/>
+                
+                <separator/>
+                <filter string="Overdue Payments" name="overdue" domain="[('payment_status','=','overdue')]"/>
+                <filter string="Pending Payments" name="pending" domain="[('payment_status','=','pending')]"/>
+                <filter string="Up to Date" name="up_to_date" domain="[('payment_status','=','up_to_date')]"/>
+                
+                <separator/>
+                <filter string="Expiring Soon (30 days)" name="expiring_soon" 
+                        domain="[('end_date','&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d')), 
+                                 ('end_date','&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('state','=','active')]"/>
+                
+                <separator/>
+                <filter string="Monthly Billing" name="monthly" domain="[('billing_cycle','=','monthly')]"/>
+                <filter string="Quarterly Billing" name="quarterly" domain="[('billing_cycle','=','quarterly')]"/>
+                <filter string="Yearly Billing" name="yearly" domain="[('billing_cycle','=','yearly')]"/>
+                
+                <group expand="0" string="Group By">
+                    <filter string="Property" name="group_property" context="{'group_by':'property_id'}"/>
+                    <filter string="Tenant" name="group_tenant" context="{'group_by':'tenant_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Payment Status" name="group_payment_status" context="{'group_by':'payment_status'}"/>
+                    <filter string="Billing Cycle" name="group_billing_cycle" context="{'group_by':'billing_cycle'}"/>
+                    <filter string="Start Date" name="group_start_date" context="{'group_by':'start_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Lease Action -->
+    <record id="action_property_lease" model="ir.actions.act_window">
+        <field name="name">Leases</field>
+        <field name="res_model">property.lease</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new lease agreement
+            </p>
+            <p>
+                Manage lease agreements between properties and tenants.
+                Invoices will be generated automatically based on your billing cycle.
+            </p>
+        </field>
+    </record>
+
+</odoo>

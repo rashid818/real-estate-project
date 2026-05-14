@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Property Report -->
+    <record id="action_report_property" model="ir.actions.report">
+        <field name="name">Property Report</field>
+        <field name="model">property.property</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">property_management.property_report_template</field>
+        <field name="report_file">property_management.property_report_template</field>
+        <field name="binding_model_id" ref="model_property_property"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="property_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="report_data" t-as="data">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Property Report</h2>
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Property:</strong> <span t-field="data['property'].name"/><br/>
+                                <strong>Code:</strong> <span t-field="data['property'].code"/><br/>
+                                <strong>Type:</strong> <span t-field="data['property'].property_type"/><br/>
+                                <strong>Status:</strong> <span t-field="data['property'].state"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Address:</strong><br/>
+                                <span t-field="data['property'].street"/><br/>
+                                <span t-field="data['property'].city"/>, <span t-field="data['property'].state_id"/><br/>
+                                <span t-field="data['property'].country_id"/><br/>
+                            </div>
+                        </div>
+
+                        <h4>Property Details</h4>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Bedrooms:</strong></td>
+                                <td><span t-field="data['property'].bedrooms"/></td>
+                                <td><strong>Bathrooms:</strong></td>
+                                <td><span t-field="data['property'].bathrooms"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Area:</strong></td>
+                                <td><span t-field="data['property'].area"/> sq ft</td>
+                                <td><strong>Parking:</strong></td>
+                                <td><span t-field="data['property'].parking_spaces"/></td>
+                            </tr>
+                        </table>
+
+                        <t t-if="data['active_lease']">
+                            <h4>Current Lease</h4>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Tenant:</strong></td>
+                                    <td><span t-field="data['active_lease'].tenant_id"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Lease Period:</strong></td>
+                                    <td><span t-field="data['active_lease'].start_date"/> to <span t-field="data['active_lease'].end_date"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Monthly Rent:</strong></td>
+                                    <td><span t-field="data['active_lease'].monthly_rent" t-options="{'widget': 'monetary', 'display_currency': data['active_lease'].currency_id}"/></td>
+                                </tr>
+                            </table>
+                        </t>
+
+                        <h4>Financial Summary</h4>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Purchase Price:</strong></td>
+                                <td><span t-field="data['property'].purchase_price" t-options="{'widget': 'monetary', 'display_currency': data['property'].currency_id}"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Current Value:</strong></td>
+                                <td><span t-field="data['property'].current_value" t-options="{'widget': 'monetary', 'display_currency': data['property'].currency_id}"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Paid:</strong></td>
+                                <td><span t-esc="data['total_paid']" t-options="{'widget': 'monetary', 'display_currency': data['property'].currency_id}"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Pending:</strong></td>
+                                <td><span t-esc="data['total_pending']" t-options="{'widget': 'monetary', 'display_currency': data['property'].currency_id}"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Overdue:</strong></td>
+                                <td><span t-esc="data['total_overdue']" t-options="{'widget': 'monetary', 'display_currency': data['property'].currency_id}"/></td>
+                            </tr>
+                        </table>
+
+                        <h4>Statistics</h4>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Total Leases:</strong></td>
+                                <td><span t-esc="data['total_leases']"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Maintenance Requests:</strong></td>
+                                <td><span t-esc="data['total_maintenance']"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Maintenance Cost:</strong></td>
+                                <td><span t-esc="data['total_maintenance_cost']" t-options="{'widget': 'monetary', 'display_currency': data['property'].currency_id}"/></td>
+                            </tr>
+                        </table>
+
+                        <div class="text-center mt-5">
+                            <small>Report generated on <span t-esc="print_date"/></small>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Lease Report -->
+    <record id="action_report_lease" model="ir.actions.report">
+        <field name="name">Lease Agreement</field>
+        <field name="model">property.lease</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">property_management.lease_report_template</field>
+        <field name="report_file">property_management.lease_report_template</field>
+        <field name="binding_model_id" ref="model_property_lease"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="lease_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="lease">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="text-center">
+                            <h2>LEASE AGREEMENT</h2>
+                            <h4><span t-field="lease.name"/></h4>
+                        </div>
+
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <h5>Property Details</h5>
+                                <strong>Property:</strong> <span t-field="lease.property_id"/><br/>
+                                <strong>Address:</strong><br/>
+                                <span t-field="lease.property_id.street"/><br/>
+                                <t t-if="lease.property_id.street2">
+                                    <span t-field="lease.property_id.street2"/><br/>
+                                </t>
+                                <span t-field="lease.property_id.city"/>, <span t-field="lease.property_id.state_id"/><br/>
+                                <span t-field="lease.property_id.zip"/> <span t-field="lease.property_id.country_id"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <h5>Tenant Details</h5>
+                                <strong>Name:</strong> <span t-field="lease.tenant_id"/><br/>
+                                <strong>Email:</strong> <span t-field="lease.tenant_id.email"/><br/>
+                                <strong>Phone:</strong> <span t-field="lease.tenant_id.phone"/><br/>
+                                <t t-if="lease.tenant_id.mobile">
+                                    <strong>Mobile:</strong> <span t-field="lease.tenant_id.mobile"/><br/>
+                                </t>
+                            </div>
+                        </div>
+
+                        <h5>Lease Terms</h5>
+                        <table class="table table-bordered">
+                            <tr>
+                                <td><strong>Start Date:</strong></td>
+                                <td><span t-field="lease.start_date"/></td>
+                                <td><strong>End Date:</strong></td>
+                                <td><span t-field="lease.end_date"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Duration:</strong></td>
+                                <td colspan="3"><span t-field="lease.duration_months"/> months</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Monthly Rent:</strong></td>
+                                <td><span t-field="lease.monthly_rent" t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}"/></td>
+                                <td><strong>Security Deposit:</strong></td>
+                                <td><span t-field="lease.security_deposit" t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Payment Day:</strong></td>
+                                <td><span t-field="lease.payment_day"/> of each month</td>
+                                <td><strong>Payment Method:</strong></td>
+                                <td><span t-field="lease.payment_method"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Amount Due:</strong></td>
+                                <td colspan="3"><span t-field="lease.total_due" t-options="{'widget': 'monetary', 'display_currency': lease.currency_id}"/></td>
+                            </tr>
+                        </table>
+
+                        <t t-if="lease.notes">
+                            <h5>Terms &amp; Conditions</h5>
+                            <div t-field="lease.notes"/>
+                        </t>
+
+                        <div class="row mt64">
+                            <div class="col-6">
+                                <p>
+                                    <strong>Landlord Signature:</strong><br/>
+                                    _________________________<br/>
+                                    Date: _____________
+                                </p>
+                            </div>
+                            <div class="col-6">
+                                <p>
+                                    <strong>Tenant Signature:</strong><br/>
+                                    _________________________<br/>
+                                    Date: _____________
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-5">
+                            <small>Generated on <span t-esc="print_date"/></small>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Payment Report -->
+    <!-- <record id="action_report_payment" model="ir.actions.report">
+        <field name="name">Payment Receipt</field>
+        <field name="model">property.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">property_management.payment_report_template</field>
+        <field name="report_file">property_management.payment_report_template</field>
+        <field name="binding_model_id" ref="model_property_payment"/>
+        <field name="binding_type">report</field>
+    </record> -->
+
+    <!-- <template id="payment_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="payment">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="text-center">
+                            <h2>PAYMENT RECEIPT</h2>
+                            <h4><span t-field="payment.name"/></h4>
+                        </div>
+
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <h5>Property Details</h5>
+                                <strong>Property:</strong> <span t-field="payment.property_id"/><br/>
+                                <strong>Lease:</strong> <span t-field="payment.lease_id"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <h5>Tenant Details</h5>
+                                <strong>Name:</strong> <span t-field="payment.tenant_id"/><br/>
+                                <strong>Email:</strong> <span t-field="payment.tenant_id.email"/><br/>
+                                <strong>Phone:</strong> <span t-field="payment.tenant_id.phone"/><br/>
+                            </div>
+                        </div>
+
+                        <h5>Payment Information</h5>
+                        <table class="table table-bordered">
+                            <tr>
+                                <td width="30%"><strong>Payment Type:</strong></td>
+                                <td><span t-field="payment.payment_type"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Amount:</strong></td>
+                                <td><span t-field="payment.amount" t-options="{'widget': 'monetary', 'display_currency': payment.currency_id}"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Due Date:</strong></td>
+                                <td><span t-field="payment.due_date"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Payment Date:</strong></td>
+                                <td><span t-field="payment.payment_date"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Payment Method:</strong></td>
+                                <td><span t-field="payment.payment_method"/></td>
+                            </tr>
+                            <tr t-if="payment.reference">
+                                <td><strong>Reference/Transaction ID:</strong></td>
+                                <td><span t-field="payment.reference"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td><span t-field="payment.state"/></td>
+                            </tr>
+                        </table>
+
+                        <t t-if="payment.notes">
+                            <h5>Notes</h5>
+                            <p t-field="payment.notes"/>
+                        </t>
+
+                        <div class="text-center mt64">
+                            <p><strong>Thank you for your payment!</strong></p>
+                        </div>
+
+                        <div class="text-center mt-5">
+                            <small>Receipt generated on <span t-esc="print_date"/></small>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template> -->
+
+    <!-- Payment Summary Report (for multiple payments) -->
+    <!-- <record id="action_report_payment_summary" model="ir.actions.report">
+        <field name="name">Payment Summary</field>
+        <field name="model">property.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">property_management.payment_summary_template</field>
+        <field name="report_file">property_management.payment_summary_template</field>
+        <field name="binding_model_id" ref="model_property_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="payment_summary_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 class="text-center">Payment Summary Report</h2>
+                    
+                    <div class="row mt32">
+                        <div class="col-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h4><span t-esc="paid_amount" t-options="{'widget': 'monetary'}"/></h4>
+                                    <p>Paid</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h4><span t-esc="pending_amount" t-options="{'widget': 'monetary'}"/></h4>
+                                    <p>Pending</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="card bg-danger text-white">
+                                <div class="card-body text-center">
+                                    <h4><span t-esc="overdue_amount" t-options="{'widget': 'monetary'}"/></h4>
+                                    <p>Overdue</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h4><span t-esc="total_amount" t-options="{'widget': 'monetary'}"/></h4>
+                                    <p>Total</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4 class="mt32">Payment Details</h4>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Property</th>
+                                <th>Tenant</th>
+                                <th>Type</th>
+                                <th>Due Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="payment">
+                                <tr>
+                                    <td><span t-field="payment.name"/></td>
+                                    <td><span t-field="payment.property_id"/></td>
+                                    <td><span t-field="payment.tenant_id"/></td>
+                                    <td><span t-field="payment.payment_type"/></td>
+                                    <td><span t-field="payment.due_date"/></td>
+                                    <td><span t-field="payment.amount" t-options="{'widget': 'monetary', 'display_currency': payment.currency_id}"/></td>
+                                    <td><span t-field="payment.state"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <div class="text-center mt-5">
+                        <small>Report generated on <span t-esc="print_date"/></small>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template> -->
+
+</odoo>

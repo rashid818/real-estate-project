@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Maintenance Tree View -->
+    <record id="property_maintenance_tree_view" model="ir.ui.view">
+        <field name="name">property.maintenance.list</field>
+        <field name="model">property.maintenance</field>
+        <field name="arch" type="xml">
+            <list string="Maintenance Requests" decoration-danger="priority=='urgent'" decoration-warning="priority=='high'">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="category"/>
+                <field name="priority" widget="priority"/>
+                <field name="request_date"/>
+                <field name="assigned_to"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Maintenance Form View -->
+    <record id="property_maintenance_form_view" model="ir.ui.view">
+        <field name="name">property.maintenance.form</field>
+        <field name="model">property.maintenance</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Request">
+                <header>
+                    <button name="action_start" string="Start Work" type="object" class="oe_highlight" invisible="state != 'new'"/>
+                    <button name="action_complete" string="Complete" type="object" class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ['completed','cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="property_id"/>
+                            <field name="tenant_id"/>
+                            <field name="category"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                        <group>
+                            <field name="request_date"/>
+                            <field name="assigned_to"/>
+                            <field name="scheduled_date"/>
+                            <field name="completion_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" placeholder="Describe the maintenance issue..."/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="vendor_id"/>
+                        </group>
+                        <group>
+                            <field name="cost"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Resolution Notes" invisible="state not in ['completed','cancelled']">
+                        <field name="resolution_notes" nolabel="1" placeholder="Enter resolution details..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+                <!-- <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div> -->
+            </form>
+        </field>
+    </record>
+
+    <!-- Maintenance Kanban View -->
+    <record id="property_maintenance_kanban_view" model="ir.ui.view">
+        <field name="name">property.maintenance.kanban</field>
+        <field name="model">property.maintenance</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="category"/>
+                <field name="priority"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                </div>
+                                <field name="priority" widget="priority"/>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <strong>Property:</strong> <field name="property_id"/><br/>
+                                <strong>Category:</strong> <field name="category"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Maintenance Action -->
+    <record id="action_property_maintenance" model="ir.actions.act_window">
+        <field name="name">Maintenance</field>
+        <field name="res_model">property.maintenance</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a maintenance request
+            </p>
+            <p>
+                Track and manage property maintenance requests.
+            </p>
+        </field>
+    </record>
+
+</odoo>

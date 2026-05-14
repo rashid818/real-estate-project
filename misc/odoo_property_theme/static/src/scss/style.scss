@@ -1,0 +1,84 @@
+// Light Theme Base
+body {
+    font-family: 'Inter', sans-serif !important;
+    background: #f5f7fb;
+    color: #1a1a1a;
+}
+
+.container { max-width: 1250px; }
+
+.btn-primary-custom {
+    background: #4a6cf7;
+    color: #fff !important;
+    border-radius: 10px;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: 0.3s;
+    border: none;
+
+    &:hover {
+        background: #2f54e0;
+        transform: translateY(-3px);
+    }
+}
+
+.property-card {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+    transition: 0.3s;
+
+    &:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 26px rgba(0,0,0,0.1);
+    }
+
+    img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+    }
+
+    .info {
+        padding: 18px;
+    }
+
+    .price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #4a6cf7;
+    }
+
+    .location {
+        font-size: 14px;
+        color: #777;
+        margin-top: 5px;
+    }
+}
+
+#search-section {
+    background: #ffffff;
+    padding: 40px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    border-radius: 18px;
+    margin-top: -70px;
+    position: relative;
+    z-index: 10;
+
+    input, select {
+        height: 48px;
+        border-radius: 10px;
+        border: 1px solid #dce1e7;
+        padding-left: 15px;
+    }
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    background-color: rgba(0,0,0,0.6);
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    background-size: 60%;
+}

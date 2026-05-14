@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="property_aboutus" inherit_id="website.aboutus" name="About Us">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap" class="oe_structure">
+                <section class="pt-5 pb-5">
+                    <div class="container">
+                        <h1 class="fw-bold">About Us</h1>
+                        <p class="lead mt-4" style="max-width: 800px;">
+                            Welcome to our Property Listing Platform — a modern, simple, and transparent way to buy, sell, or rent property.
+                        </p>
+
+                        <div class="row mt-5 g-4">
+                            <div class="col-md-4">
+                                <div class="p-4" style="background: #f7f9fc; border-radius: 12px;">
+                                    <h4>✔ Verified Listings</h4>
+                                    <p>All properties are checked before publishing.</p>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="p-4" style="background: #f7f9fc; border-radius: 12px;">
+                                    <h4>✔ Easy to Use</h4>
+                                    <p>Search, filter, and explore properties instantly.</p>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="p-4" style="background: #f7f9fc; border-radius: 12px;">
+                                    <h4>✔ 100% Free</h4>
+                                    <p>No hidden charges. Open platform for everyone.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+</odoo> 
