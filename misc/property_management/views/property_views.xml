@@ -27,14 +27,7 @@
         <field name="arch" type="xml">
             <form string="Property">
                 <header>
-                    <button name="action_set_maintenance" string="Under Maintenance" type="object"
-                            invisible="state in ['maintenance', 'sold']"/>
-                    <button name="action_set_available" string="Set Available" type="object"
-                            class="oe_highlight" invisible="state not in ['maintenance', 'sold']"/>
-                    <button name="action_set_sold" string="Mark as Sold" type="object"
-                            invisible="state in ['rented', 'sold']"
-                            confirm="Are you sure you want to mark this property as sold?"/>
-                    <field name="state" widget="statusbar" statusbar_visible="available,rented,maintenance,sold"/>
+                    <field name="state" widget="statusbar" statusbar_visible="available,rented,maintenance"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -132,7 +125,6 @@
                 <field name="monthly_rent"/>
                 <field name="bedrooms"/>
                 <field name="area"/>
-                <field name="currency_id"/>
                 <templates>
                     <t t-name="kanban-box">
                         <div class="oe_kanban_global_click">
@@ -142,13 +134,7 @@
                                     <br/>
                                     <span class="text-muted"><field name="code"/></span>
                                 </div>
-                                <span class="badge rounded-pill"
-                                      t-att-class="{
-                                          'text-bg-success': record.state.raw_value == 'available',
-                                          'text-bg-info': record.state.raw_value == 'rented',
-                                          'text-bg-warning': record.state.raw_value == 'maintenance',
-                                          'text-bg-secondary': record.state.raw_value == 'sold'
-                                      }">
+                                <span class="badge badge-pill" t-att-class="{'badge-success': record.state.raw_value == 'available', 'badge-info': record.state.raw_value == 'rented', 'badge-warning': record.state.raw_value == 'maintenance'}">
                                     <field name="state"/>
                                 </span>
                             </div>
@@ -179,7 +165,6 @@
                 <filter string="Available" name="available" domain="[('state','=','available')]"/>
                 <filter string="Rented" name="rented" domain="[('state','=','rented')]"/>
                 <filter string="Under Maintenance" name="maintenance" domain="[('state','=','maintenance')]"/>
-                <filter string="Sold" name="sold" domain="[('state','=','sold')]"/>
                 <separator/>
                 <filter string="Apartment" name="apartment" domain="[('property_type','=','apartment')]"/>
                 <filter string="House" name="house" domain="[('property_type','=','house')]"/>
@@ -199,6 +184,7 @@
         <field name="name">Properties</field>
         <field name="res_model">property.property</field>
         <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_available': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create your first property
