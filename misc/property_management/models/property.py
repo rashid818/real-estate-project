@@ -64,7 +64,7 @@ class Property(models.Model):
     lease_count = fields.Integer(string='Lease Count', compute='_compute_counts')
     maintenance_count = fields.Integer(string='Maintenance Count', compute='_compute_counts')
     
-    @api.depends('lease_ids', 'lease_ids.state')
+    @api.depends('lease_ids', 'lease_ids.state', 'lease_ids.tenant_id', 'lease_ids.monthly_rent')
     def _compute_active_lease(self):
         for record in self:
             active_lease = record.lease_ids.filtered(lambda l: l.state == 'active')
@@ -88,6 +88,27 @@ class Property(models.Model):
             if self.search_count([('code', '=', record.code), ('id', '!=', record.id)]) > 0:
                 raise ValidationError(_('Property code must be unique!'))
     
+    def action_set_available(self):
+        """Return property to available (or rented if an active lease exists)."""
+        for record in self:
+            active_lease = record.lease_ids.filtered(lambda l: l.state == 'active')
+            record.state = 'rented' if active_lease else 'available'
+
+    def action_set_maintenance(self):
+        """Put property under maintenance."""
+        for record in self:
+            if record.state == 'sold':
+                raise ValidationError(_('Cannot put a sold property under maintenance!'))
+            record.state = 'maintenance'
+
+    def action_set_sold(self):
+        """Mark property as sold if it has no active lease."""
+        for record in self:
+            active_lease = record.lease_ids.filtered(lambda l: l.state == 'active')
+            if active_lease:
+                raise ValidationError(_('Cannot mark property as sold while it has an active lease!'))
+            record.state = 'sold'
+
     def action_view_leases(self):
         return {
             'name': _('Leases'),
