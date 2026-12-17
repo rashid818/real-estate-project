@@ -21,12 +21,23 @@ class PropertyReport(models.AbstractModel):
             total_maintenance = len(prop.maintenance_ids)
             total_maintenance_cost = sum(prop.maintenance_ids.mapped('cost'))
             
-            # Payment statistics
+            # Invoice / payment statistics
             if active_lease:
-                payments = active_lease.payment_ids
-                total_paid = sum(payments.filtered(lambda p: p.state == 'paid').mapped('amount'))
-                total_pending = sum(payments.filtered(lambda p: p.state == 'pending').mapped('amount'))
-                total_overdue = sum(payments.filtered(lambda p: p.state == 'overdue').mapped('amount'))
+                today = fields.Date.today()
+                lease = active_lease[0]
+                posted_invoices = lease.invoice_ids.filtered(
+                    lambda inv: inv.move_type == 'out_invoice' and inv.state == 'posted'
+                )
+                unpaid_invoices = posted_invoices.filtered(
+                    lambda inv: inv.payment_state in ('not_paid', 'partial') and inv.amount_residual > 0
+                )
+                overdue_invoices = unpaid_invoices.filtered(
+                    lambda inv: inv.invoice_date_due and inv.invoice_date_due < today
+                )
+                pending_invoices = unpaid_invoices.filtered(lambda inv: inv not in overdue_invoices)
+                total_overdue = sum(overdue_invoices.mapped('amount_residual'))
+                total_pending = sum(pending_invoices.mapped('amount_residual'))
+                total_paid = sum(posted_invoices.mapped('amount_total')) - total_overdue - total_pending
             else:
                 total_paid = total_pending = total_overdue = 0
             
@@ -64,32 +75,5 @@ class LeaseReport(models.AbstractModel):
             'doc_ids': docids,
             'doc_model': 'property.lease',
             'docs': leases,
-            'print_date': fields.Datetime.now(),
-        }
-
-
-class PaymentReport(models.AbstractModel):
-    _name = 'report.property_management.payment_report_template'
-    _description = 'Payment Report'
-
-    @api.model
-    def _get_report_values(self, docids, data=None):
-        """Generate payment report"""
-        payments = self.env['property.payment'].browse(docids)
-        
-        # Calculate totals
-        total_amount = sum(payments.mapped('amount'))
-        paid_amount = sum(payments.filtered(lambda p: p.state == 'paid').mapped('amount'))
-        pending_amount = sum(payments.filtered(lambda p: p.state == 'pending').mapped('amount'))
-        overdue_amount = sum(payments.filtered(lambda p: p.state == 'overdue').mapped('amount'))
-        
-        return {
-            'doc_ids': docids,
-            'doc_model': 'property.payment',
-            'docs': payments,
-            'total_amount': total_amount,
-            'paid_amount': paid_amount,
-            'pending_amount': pending_amount,
-            'overdue_amount': overdue_amount,
             'print_date': fields.Datetime.now(),
         }
