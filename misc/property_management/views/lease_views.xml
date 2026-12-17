@@ -63,9 +63,9 @@
                     
                     <group>
                         <group string="Lease Details">
-                            <field name="property_id" options="{'no_create': True}"/>
-                            <field name="tenant_id"/>
-                            <field name="start_date"/>
+                            <field name="property_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="tenant_id" readonly="state != 'draft'"/>
+                            <field name="start_date" readonly="state != 'draft'"/>
                             <field name="end_date"/>
                             <field name="duration_months" readonly="1"/>
                         </group>
@@ -110,9 +110,9 @@
                         <page string="Invoices &amp; Payments" invisible="state == 'draft'">
                             <field name="invoice_ids" nolabel="1" readonly="1">
                                 <list string="Invoices" 
-                                      decoration-success="state=='posted' and payment_state=='paid'"
+                                      decoration-success="state=='posted' and payment_state in ['paid', 'in_payment']"
                                       decoration-warning="state=='posted' and payment_state in ['not_paid', 'partial']"
-                                      decoration-danger="state=='posted' and payment_state=='not_paid' and invoice_date_due &lt; current_date"
+                                      decoration-danger="state=='posted' and payment_state in ['not_paid', 'partial'] and invoice_date_due &lt; current_date"
                                       create="false" edit="false" delete="false">
                                     <field name="name"/>
                                     <field name="invoice_date"/>
@@ -130,7 +130,7 @@
                                             class="btn-primary"/>
                                     <button name="action_register_payment" string="Register Payment" 
                                             type="object" 
-                                            invisible="state != 'posted' or payment_state == 'paid'"
+                                            invisible="state != 'posted' or payment_state in ['paid', 'in_payment', 'reversed']"
                                             class="btn-primary"/>
                                 </list>
                             </field>
@@ -159,11 +159,12 @@
         <field name="name">property.lease.kanban</field>
         <field name="model">property.lease</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state">
+            <kanban default_group_by="state" records_draggable="0" group_create="false">
                 <field name="name"/>
                 <field name="property_id"/>
                 <field name="tenant_id"/>
                 <field name="monthly_rent"/>
+                <field name="currency_id"/>
                 <field name="billing_cycle"/>
                 <field name="start_date"/>
                 <field name="end_date"/>
