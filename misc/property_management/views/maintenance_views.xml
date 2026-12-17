@@ -42,6 +42,7 @@
                             <field name="tenant_id"/>
                             <field name="category"/>
                             <field name="priority" widget="priority"/>
+                            <field name="affect_property_status" readonly="state in ['completed', 'cancelled']"/>
                         </group>
                         <group>
                             <field name="request_date"/>
@@ -62,8 +63,8 @@
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
-                    <group string="Resolution Notes" invisible="state not in ['completed','cancelled']">
-                        <field name="resolution_notes" nolabel="1" placeholder="Enter resolution details..."/>
+                    <group string="Resolution Notes" invisible="state not in ['in_progress','completed','cancelled']">
+                        <field name="resolution_notes" nolabel="1" placeholder="Enter resolution details..." readonly="state in ['completed','cancelled']"/>
                     </group>
                 </sheet>
                 <chatter/>
@@ -81,7 +82,7 @@
         <field name="name">property.maintenance.kanban</field>
         <field name="model">property.maintenance</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state">
+            <kanban default_group_by="state" records_draggable="0" group_create="false">
                 <field name="name"/>
                 <field name="property_id"/>
                 <field name="category"/>

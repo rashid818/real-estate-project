@@ -27,17 +27,61 @@
             <field name="company_id" eval="False"/>
         </record>
 
-        <!-- Cron Job for Overdue Payments -->
-        <!-- <record id="ir_cron_check_overdue_payments" model="ir.cron">
-            <field name="name">Property: Check Overdue Payments</field>
-            <field name="model_id" ref="model_property_payment"/>
+        <!-- Cron Jobs -->
+        <record id="ir_cron_generate_recurring_invoices" model="ir.cron">
+            <field name="name">Property: Generate Recurring Lease Invoices</field>
+            <field name="model_id" ref="model_property_lease"/>
             <field name="state">code</field>
-            <field name="code">model._cron_check_overdue_payments()</field>
+            <field name="code">model._cron_generate_recurring_invoices()</field>
+            <field name="user_id" ref="base.user_root"/>
             <field name="interval_number">1</field>
             <field name="interval_type">days</field>
-            <field name="numbercall">-1</field>
             <field name="active" eval="True"/>
-        </record> -->
+        </record>
+
+        <record id="ir_cron_check_expiring_leases" model="ir.cron">
+            <field name="name">Property: Check Expiring Leases</field>
+            <field name="model_id" ref="model_property_lease"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_check_expiring_leases()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_expire_leases" model="ir.cron">
+            <field name="name">Property: Expire Ended Leases</field>
+            <field name="model_id" ref="model_property_lease"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_expire_leases()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_update_lease_payment_status" model="ir.cron">
+            <field name="name">Property: Update Lease Payment Status</field>
+            <field name="model_id" ref="model_property_lease"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_update_payment_status()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="ir_cron_check_urgent_maintenance" model="ir.cron">
+            <field name="name">Property: Check Urgent Maintenance</field>
+            <field name="model_id" ref="model_property_maintenance"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_check_urgent_maintenance()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
 
     </data>
 </odoo>
