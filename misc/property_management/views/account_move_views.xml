@@ -32,7 +32,7 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_invoice_tree"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='invoice_partner_display_name'][2]" position="after">
+            <xpath expr="//field[@name='invoice_partner_display_name']" position="after">
                 <field name="property_id" optional="show"/>
                 <field name="lease_id" optional="hide"/>
             </xpath>
